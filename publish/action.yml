@@ -75,10 +75,10 @@ runs:
         git config --global user.name "$INPUT_GITHUB_USERNAME"
         # Propagate git credentials to worktrees (required for actions/checkout@v6)
         # See: https://github.com/quarto-dev/quarto-actions/issues/133
-        GIT_DIR_ABS="$(git rev-parse --path-format=absolute --git-dir 2>/dev/null || true)"
-        if [ -n "$GIT_DIR_ABS" ] && git config get includeIf.gitdir:"$GIT_DIR_ABS".path &>/dev/null; then
-          CRED_CONFIG_PATH="$(git config get includeIf.gitdir:"$GIT_DIR_ABS".path)"
-          git config --local includeIf.gitdir:"$GIT_DIR_ABS/worktrees/".path "$CRED_CONFIG_PATH"
+        if git config get includeIf.gitdir:"$(git rev-parse --path-format=absolute --git-dir)".path &>/dev/null; then
+          GIT_DIR=$(git rev-parse --path-format=absolute --git-dir)
+          CRED_PATH=$(git config get --path includeIf.gitdir:"${GIT_DIR}".path)
+          git config set --path includeIf.gitdir:"${GIT_DIR}/worktrees/*".path "${CRED_PATH}"
         fi
         TARGET="$INPUT_TO"
         if [ "$TARGET" == "" ]; then

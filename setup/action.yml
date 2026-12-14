@@ -139,23 +139,23 @@ runs:
         quarto install tool tinytex --no-prompt --log-level warning
         case "$RUNNER_OS" in 
           "Linux")
-              tt_path="$HOME/bin"
+              tinytex_bin="$HOME/bin"
               ;;
            "macOS")
-              tlmgr_file="$(find ~/Library/TinyTeX -name tlmgr)" || true
-              tt_path="$(dirname "$tlmgr_file")" || true
+              tlmgr_path="$(find "$HOME/Library/TinyTeX" -name tlmgr | head -n1)" || true
+              tinytex_bin="$(dirname "$tlmgr_path")" || true
               ;;
            "Windows")
-              tlmgr_file="$(find "$APPDATA/TinyTeX" -name tlmgr.bat)" || true
-              tt_path="$(dirname "$tlmgr_file")" || true
+              tlmgr_path="$(find "$APPDATA/TinyTeX" -name tlmgr.bat | head -n1)" || true
+              tinytex_bin="$(dirname "$tlmgr_path")" || true
               ;;
             *)
               echo "$RUNNER_OS not supported"
               exit 1
               ;;
         esac
-        safe_path=$(printf '%s' "$tt_path" | tr -d '\n\r')
-        echo "$safe_path" >> "$GITHUB_PATH"
+        safe_bin=$(printf '%s' "$tinytex_bin" | tr -d '\n\r')
+        echo "$safe_bin" >> "$GITHUB_PATH"
         echo "TinyTeX installed !"
       shell: bash
       working-directory: ${{ runner.temp }}
